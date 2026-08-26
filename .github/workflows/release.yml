@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Read the version out of SKILL.md
+        id: v
+        run: |
+          version="$(python tools/package_skill.py --print-version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version"    >> "$GITHUB_OUTPUT"
+          echo "Version in SKILL.md: $version"
+
+      - name: Has this version already been released?
+        id: check
+        run: |
+          if git rev-parse "refs/tags/${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Tag ${{ steps.v.outputs.tag }} already exists; nothing to release."
+            echo "fresh=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Selftest before publishing anything
+        if: steps.check.outputs.fresh == 'true'
+        run: |
+          python -m compileall -q scripts
+          python scripts/selftest.py
+
+      - name: Build the .skill
+        if: steps.check.outputs.fresh == 'true'
+        run: python tools/package_skill.py --out dist
+
+      - name: Verify the archive unpacks and runs
+        if: steps.check.outputs.fresh == 'true'
+        run: |
+          mkdir -p verify
+          unzip -q dist/*.skill -d verify
+          cd verify/score-proofreading
+          python scripts/selftest.py
+
+      - name: Write the release notes
+        if: steps.check.outputs.fresh == 'true'
+        run: |
+          {
+            echo "Skill version **${{ steps.v.outputs.version }}**."
+            echo
+            echo "Download the \`.skill\` asset below and save it to install this version."
+            echo
+            echo "To cut the next release, bump \`version:\` in the \`SKILL.md\`"
+            echo "frontmatter and merge to \`main\`. A merge that does not change the"
+            echo "version republishes nothing."
+            echo
+            echo "### Commits since the last release"
+            echo
+            previous="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+            if [ -n "$previous" ]; then
+              git log --no-merges --pretty='- %s' "$previous..HEAD"
+            else
+              git log --no-merges --pretty='- %s'
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish the release
+        if: steps.check.outputs.fresh == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" dist/*.skill \
+            --title "${{ steps.v.outputs.tag }}" \
+            --notes-file release-notes.md

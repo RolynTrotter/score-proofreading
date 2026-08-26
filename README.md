@@ -25,6 +25,7 @@ to happen:
 | `references/` | the long-form guidance, loaded as needed |
 | `scripts/` | the checkers, stdlib-only apart from the PDF reader |
 | `assets/` | word lists for the lyric checks |
+| `tools/` | packaging, not part of the skill itself |
 
 ## Requirements
 
@@ -64,3 +65,24 @@ python3 scripts/proofread.py --score SCORE.musicxml --pdf SCORE.pdf \
 `--score` alone and `--pdf` alone both work. The scripts write the mechanical
 findings; the rendered pages still have to be read by eye, and that is where
 most of the value is.
+
+## Releases
+
+Merging to `main` builds a `.skill` archive and publishes it as a GitHub
+release, tagged from the `version:` field in the `SKILL.md` frontmatter. The
+asset is the file to hand to Claude to install the skill.
+
+To cut a release, bump `version:` in `SKILL.md` and merge. A merge that leaves
+the version alone republishes nothing, so ordinary documentation changes do not
+produce a release.
+
+To build the archive locally:
+
+```
+python3 tools/package_skill.py --out dist
+```
+
+It packs `SKILL.md`, `references/`, `scripts/` and `assets/` under a single
+`score-proofreading/` directory, which is the layout a `.skill` file needs.
+Repository furniture — this README, the CI config, the packaging script — is
+excluded by an allowlist, so it cannot leak into a published skill.
