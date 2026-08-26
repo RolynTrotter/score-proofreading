@@ -1,0 +1,55 @@
+{
+ "_about": "Idiom profile read by check_notes.py. Severities and thresholds here override the textbook defaults. Seeded by hand from fifteen PDF scores; the note-level numbers are NOT yet calibrated on this composer's actual pitches, because PDFs do not carry reliable pitch. Replace this file by running: python3 scripts/learn_style.py references/style-profile.json --dir ~/Scores/MusicXML",
+ "_seeded_from": "PDF text, layout and engraving evidence only — see references/style-profile.md",
+
+ "ranges": {
+  "S": {"comfortable": [60, 79], "extreme": [58, 81]},
+  "A": {"comfortable": [55, 74], "extreme": [53, 77]},
+  "T": {"comfortable": [48, 67], "extreme": [46, 69]},
+  "B": {"comfortable": [41, 62], "extreme": [38, 64]}
+ },
+ "_ranges_note": "Parish/collegiate choir ranges. 'extreme' fires as an ERROR, 'comfortable' as a STYLE note. Widen if the piece is for a professional ensemble; narrow for a small church choir.",
+
+ "max_spacing": {"S-A": 12, "A-T": 12, "T-B": 19},
+
+ "severity": {
+  "parallel-octaves": "ERROR",
+  "parallel-fifths": "ERROR",
+  "parallel-unisons": "SUSPECT",
+  "contrary-fifths": "STYLE",
+  "direct-octave-outer": "SUSPECT",
+  "direct-fifth-outer": "STYLE",
+  "direct-inner": "INFO",
+  "voice-crossing": "SUSPECT",
+  "voice-overlap": "STYLE",
+  "spacing": "SUSPECT",
+  "range-extreme": "ERROR",
+  "range-comfortable": "STYLE",
+  "doubled-leading-tone": "STYLE",
+  "unresolved-leading-tone": "INFO",
+  "unresolved-seventh": "SUSPECT",
+  "augmented-second": "STYLE",
+  "melodic-seventh": "SUSPECT",
+  "leap-over-octave": "SUSPECT",
+  "unbalanced-leap": "INFO",
+  "cross-relation": "INFO",
+  "simultaneous-cross-relation": "STYLE",
+  "incomplete-triad": "INFO",
+  "doubled-third": "INFO",
+  "measure-length": "ERROR",
+  "dangling-tie": "ERROR",
+  "static-voice": "INFO",
+  "similar-motion-density": "INFO"
+ },
+ "_severity_note": "Demoted from the textbook defaults on the evidence of the scores: this composer writes modal and chromatic music, so cross-relations, augmented seconds, raised and lowered sevenths and doubled leading tones are colour rather than error. measure-length and dangling-tie are never demoted — they are notation faults, not musical choices.",
+
+ "thresholds": {
+  "repeated_note_run": 8,
+  "static_voice_ratio": 0.7,
+  "similar_motion_ratio": 0.68,
+  "melisma_max": 24
+ },
+ "_thresholds_note": "Loosened for the chant-derived pieces (Agni Parthene, Adoro Te Devote), which sustain single pitches across breves and set long melismas on 'Alleluia' and 'gloriam'.",
+
+ "allow": []
+}
