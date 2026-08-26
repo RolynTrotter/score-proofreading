@@ -1,0 +1,126 @@
+{
+ "_about": "Rights triage for the borrowed material in Alexander Bean's catalogue and the sources it draws on most. Status is US-facing and current as of 2026. Verify anything marked IN COPYRIGHT, CHECK RENEWAL or UNCERTAIN before printing, recording, streaming or podcasting. Add entries as new pieces appear.",
+ "_status_values": ["PUBLIC DOMAIN", "IN COPYRIGHT", "CHECK RENEWAL", "UNCERTAIN"],
+ "entries": [
+  {
+   "title": "Abbot's Leigh",
+   "kind": "hymn tune",
+   "tune": "ABBOT'S LEIGH, Cyril V. Taylor, composed May 1941",
+   "status": "IN COPYRIGHT",
+   "holder": "Hope Publishing Company (© 1942, renewal 1970)",
+   "us_term_ends": 2037,
+   "credit": "ABBOT'S LEIGH, Cyril V. Taylor, © 1942, ren. 1970 Hope Publishing Company. All rights reserved. Used by permission.",
+   "notes": "An organ prelude on this tune is a derivative work. Hope licenses arrangements through onelicense.net and its own permissions desk; a concert performance still needs the arrangement cleared. This is the single most exposed item in the catalogue — it is a 20th-century tune that feels traditional because it is everywhere."
+  },
+  {
+   "title": "Forgive Our Sins as We Forgive",
+   "kind": "hymn text",
+   "text": "Rosamond E. Herklots, written 1966, first published in 100 Hymns for Today (1969); revised by the author to second-person 'you' in 1967",
+   "status": "IN COPYRIGHT",
+   "holder": "Oxford University Press (© 1969)",
+   "us_term_ends": 2064,
+   "credit": "Text: Rosamond E. Herklots (1905–1987), © 1969 Oxford University Press. Used by permission.",
+   "notes": "OUP hymn texts are licensed through OneLicense and CCLI in the US; a published anthem needs a separate print licence from OUP. The tune you set it to is a separate question — DETROIT (Kentucky Harmony, 1820) and ST FLAVIAN are both public domain."
+  },
+  {
+   "title": "O Savior, Rend the Heavens Wide",
+   "kind": "hymn text (translation)",
+   "text": "'O Heiland, reiß die Himmel auf', Friedrich von Spee, Köln 1622/1623 — PUBLIC DOMAIN",
+   "translation": "Martin L. Seltz, 1965, tr. © 1969 Concordia Publishing House",
+   "tune": "O HEILAND, REISS DIE HIMMEL AUF, Rheinfelsisches Gesangbuch 1666 — PUBLIC DOMAIN",
+   "status": "IN COPYRIGHT",
+   "holder": "Concordia Publishing House (translation only)",
+   "us_term_ends": 2064,
+   "credit": "Text: Friedrich von Spee, 1622; tr. Martin L. Seltz, 1965, © 1969 Concordia Publishing House. Used by permission.",
+   "notes": "The tune and the German are free; only the English is owned. If Concordia will not license, an older English version ('O Saviour, rend the heavens wide' in the 19th-century translations) or your own translation clears the piece entirely."
+  },
+  {
+   "title": "Give Thanks to the Lord (Psalm 118)",
+   "kind": "psalm text",
+   "text": "the composer's own arrangement of Psalm 118, loosely after the NRSV",
+   "status": "PUBLIC DOMAIN",
+   "credit": "Text: Psalm 118, arranged by the composer after the New Revised Standard Version",
+   "notes": "Resolved 2026-08: the composer's own paraphrase, not a quoted translation — which is why the wording matched no published version. His own words are his own work. One caveat worth knowing rather than worrying about: the NRSV is © 1989 National Council of the Churches of Christ, and a close paraphrase of a copyrighted translation is legally a derivative work. The safety here is distance — this text reads as original, and no sustained run of NRSV wording survives in it. Credit it as a paraphrase 'after the NRSV' and it is clean. If a future setting quotes the NRSV verbatim at length, that is a different question: the NCC allows up to 500 verses without written permission, with acknowledgment, but that covers quotation and not adaptation."
+  },
+  {
+   "title": "An Easter Hymn",
+   "kind": "poem",
+   "text": "Arthur Shearly Cripps (1869–1952)",
+   "status": "PUBLIC DOMAIN",
+   "credit": "Text: Arthur Shearly Cripps (1869–1952), from The Oxford Book of English Mystical Verse (Clarendon Press, 1917)",
+   "notes": "Resolved 2026-08: the poem appears in The Oxford Book of English Mystical Verse, ed. Nicholson and Lee, Clarendon Press, 1917 (some copies dated 1916). Published before 1931, so it is in the US public domain outright and the renewal question never arises. Cripps died in 1952, so it has also been free in the UK and EU since 2023. Nothing to clear."
+  },
+  {
+   "title": "Meditation",
+   "kind": "original organ work",
+   "status": "PUBLIC DOMAIN",
+   "notes": "Entirely original — no borrowed tune, no text, nothing to clear. Worth a © line of the composer's own on the first page all the same, so that the piece has a date and an owner on it when it circulates."
+  },
+  {
+   "title": "Fantasy on Agni Parthene",
+   "kind": "melody",
+   "text": "'Agni Parthene' / 'O Virgin Pure', St Nektarios of Aegina (1846–1920) — text PUBLIC DOMAIN",
+   "tune": "the melody usually sung is a Simonopetra Monastery (Mount Athos) setting, 20th century",
+   "status": "UNCERTAIN",
+   "notes": "Nektarios's words are free. The tune everyone knows is a modern monastic composition whose authorship and rights are poorly documented; monasteries rarely register or enforce, but 'nobody enforces it' is not the same as public domain. For a printed edition, credit it as 'traditional melody, Simonopetra Monastery' and say so plainly rather than implying it is ancient."
+  },
+  {
+   "title": "Adoro Te Devote",
+   "kind": "plainsong hymn",
+   "text": "attributed to Thomas Aquinas, c. 1264",
+   "tune": "Mode V plainsong (Paris Processionale, 1697)",
+   "status": "PUBLIC DOMAIN",
+   "notes": "Free. Note that the modern Solesmes rhythmic editions of the chant carry their own editorial claim; transcribe from an early source or from your own notation rather than photographing a Solesmes book."
+  },
+  {
+   "title": "All My Heart This Night Rejoices",
+   "kind": "hymn",
+   "text": "Paul Gerhardt, 1653; tr. Catherine Winkworth, 1858",
+   "tune": "WARUM SOLLT ICH MICH DENN GRÄMEN, Johann Georg Ebeling, 1666",
+   "status": "PUBLIC DOMAIN",
+   "notes": "Text, translation and tune are all clear."
+  },
+  {
+   "title": "Aurelia",
+   "kind": "hymn tune",
+   "tune": "AURELIA, Samuel Sebastian Wesley, 1864",
+   "text": "usually 'The Church's One Foundation', Samuel J. Stone, 1866",
+   "status": "PUBLIC DOMAIN"
+  },
+  {
+   "title": "Beach Spring",
+   "kind": "hymn tune",
+   "tune": "BEACH SPRING, The Sacred Harp, 1844, attributed to B. F. White",
+   "status": "PUBLIC DOMAIN",
+   "notes": "The tune is free. Modern texts set to it are usually not — 'Lord, Whose Love Through Humble Service' (Albert Bayly, 1961) and 'Come, All Christians, Be Committed' are both owned. If your prelude is on the tune alone there is nothing to clear."
+  },
+  {
+   "title": "Batter my Heart, Three-Person'd God",
+   "kind": "poem",
+   "text": "John Donne (1572–1631), Holy Sonnet XIV",
+   "status": "PUBLIC DOMAIN",
+   "notes": "Free, but the spelling is not settled: modern editions differ over 'three person'd' / 'three-person'd', 'usurp'd', 'betroth'd', 'Labour' vs 'Labor', and whether pronouns for God are capitalised. Pick one edition (Grierson 1912 and Gardner 1952 are the usual choices), name it in the front matter, and follow it exactly."
+  },
+  {
+   "title": "Hymn to God the Father",
+   "kind": "poem",
+   "text": "John Donne (1572–1631)",
+   "status": "PUBLIC DOMAIN",
+   "notes": "Same edition caution as the Holy Sonnets. Watch 'wallow'd'/'wallowed' and 'thy self'/'thyself'; the pun on 'done'/'Donne' and 'sun'/'Son' means the capitals in the last stanza are load-bearing."
+  },
+  {
+   "title": "Verbum Caro Factum Est",
+   "kind": "liturgical Latin text",
+   "text": "Christmas responsory after John 1:14",
+   "status": "PUBLIC DOMAIN"
+  }
+ ],
+ "publishers": {
+  "Hope Publishing Company": "hopepublishing.com — permissions@hopepublishing.com; also licensed via OneLicense",
+  "Oxford University Press": "global.oup.com/academic/rights — hymn texts also via OneLicense and CCLI",
+  "Concordia Publishing House": "cph.org/permissions",
+  "GIA Publications": "giamusic.com/permissions — holds the Revised Grail Psalms",
+  "OneLicense": "onelicense.net — annual congregational reprint licence, covers most mainline publishers",
+  "CCLI": "ccli.com — congregational song licence, weaker coverage for printed choral music"
+ }
+}
