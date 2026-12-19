@@ -28,7 +28,7 @@ count of the source. An extra or missing bar is reported first.
 | `SKILL.md` | the skill itself — the entry point Claude reads |
 | `references/` | the long-form guidance, loaded as needed |
 | `scripts/` | the checkers, stdlib-only apart from the PDF reader |
-| `assets/` | word lists for the lyric checks |
+| `assets/` | word lists for the lyric checks, from [SCOWL](http://wordlist.sourceforge.net/); its notice is `assets/SCOWL-COPYRIGHT.txt` |
 | `tools/` | packaging, not part of the skill itself |
 
 ## Requirements

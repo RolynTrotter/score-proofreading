@@ -17,8 +17,8 @@ mark, in order, giving the time signature of every bar:
 
 Text after # is ignored. Write a composite signature as 2/4+3/8 and unmetered
 bars as "free"; common and cut time are 4/4 and 2/2. Count printed bars; ignore repeats and D.S. jumps.
-Reads MusicXML (.xml/.musicxml/.mxl). Exits 1 if
-anything differs, 2 if a file can't be read.
+Reads MusicXML (.xml/.musicxml/.mxl). Exits 1 for
+a mismatch, 2 if a file can't be read, otherwise 0.
 """
 
 from __future__ import annotations
@@ -177,14 +177,16 @@ def compare(sections, source):
         a = [b for s in src for b in s["bars"]]
         b = [b for s in sec for b in s["bars"]]
         first = sec[0]["first"] if sec else None
+        mark = None
         src_names = ", ".join(s["mark"] for s in src) or "none"
         sec_names = ", ".join(s["mark"] for s in sec) or "none"
         if renamed:
-            out.append(_finding(
+            mark = _finding(
                 "rehearsal-marks", f"rehearsal marks differ: the source has {src_names}, "
                 f"the score has {sec_names}. The bars under them "
-                + ("agree" if a == b else "differ too"), first))
+                + ("agree" if a == b else "differ too"), first)
         if a == b:
+            out += [mark] if mark else []
             continue
         d = len(b) - len(a)
         offset += d
@@ -198,6 +200,7 @@ def compare(sections, source):
             f"Source {len(a)} ({short(a)}), score {len(b)} ({short(b)}). "
             f"After this section the score's numbering is {offset:+d} against the source",
             first))
+        out += [mark] if mark else []       # the bars matter more than their label
     return out
 
 
@@ -207,6 +210,12 @@ def run(score_path, source_path=None):
     if source_path:
         findings += compare(sections, read_source(source_path))
     return findings, sections
+
+
+def split(findings):
+    """(mismatches, things that may be deliberate, such as two meters at once)."""
+    return ([f for f in findings if f["severity"] == "ERROR"],
+            [f for f in findings if f["severity"] != "ERROR"])
 
 
 def main():
@@ -227,13 +236,17 @@ def main():
             print(f"{s['mark']}: {short(s['bars'])}   # from bar {s['first']}")
         print(f"# {total} bars, NOT COMPARED with a source. Count the printed source "
               "by hand and pass it as --source.")
-    elif not findings:
+    errors, warnings = split(findings)
+    if args.source and not errors:
         print(f"{total} bars; every section matches the source.")
-    if findings:
-        print("STRUCTURE MISMATCH. Report this first, before any other finding:")
-        for f in findings:
+    for group, title in ((errors, "STRUCTURE MISMATCH. Report this first, before any other finding:"),
+                         (warnings, "To check, may be deliberate:")):
+        if group:
+            print(title)
+        for f in group:
             at = f"m. {f['measure']}: " if f["measure"] else ""
             print(f"  - {at}{f['message']}")
+    if errors:
         sys.exit(1)
 
 

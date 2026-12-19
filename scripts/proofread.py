@@ -110,12 +110,13 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
               "`6ow'r`. Words below are the repaired forms.)", ""]
 
     # an extra or missing bar outranks everything else in the report
-    if structure:
+    mismatches, warnings = CS.split(structure)
+    if mismatches:
         L += ["## Structure", "",
               "**The bars do not line up. Settle this before anything below:** a player "
               "with an extra or missing bar is out with everyone else, and the bar "
               "numbers in the rest of this report follow the score, not the source.", "",
-              table([[loc(f), f["category"], f["message"]] for f in structure],
+              table([[loc(f), f["category"], f["message"]] for f in mismatches],
                     ["Where", "Kind", "What"]), ""]
     elif getattr(args, "source_structure", None):
         L += ["Structure: every section has the same bars and time signatures as the "
@@ -124,6 +125,9 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
         L += ["> Structure **not compared with a source**. If this was copied or "
               "arranged from a printed score, count its bars section by section and "
               "run `check_structure.py` before relying on anything below.", ""]
+    if warnings:
+        L += ["Structure, to check (may be deliberate):", ""]
+        L += [f"- {loc(f)} — {f['message']}" for f in warnings] + [""]
 
     counts = Counter(f["severity"] for f in notes_findings) \
         + Counter(f["severity"] for f in lyric_findings) \
@@ -284,8 +288,9 @@ def main():
     if args.score and args.score.lower().endswith((".xml", ".musicxml", ".mxl")):
         try:
             structure, _ = CS.run(args.score, args.source_structure)
-        except (ValueError, OSError) as e:
-            sys.exit(f"structure check: {e}")
+        except (ValueError, OSError, CS.ET.ParseError) as e:
+            print(f"structure check: {e}", file=sys.stderr)
+            sys.exit(2)
     elif args.source_structure:
         sys.exit("--source-structure needs the score as MusicXML")
 
@@ -332,9 +337,10 @@ def main():
     counts = Counter(f["severity"] for f in notes_findings) \
         + Counter(f["severity"] for f in lyric_findings) \
         + Counter(f["severity"] for f in structure)
-    if structure:
+    mismatches = CS.split(structure)[0]
+    if mismatches:
         print("STRUCTURE MISMATCH -- report this first:")
-        for f in structure:
+        for f in mismatches:
             print(f"  {loc(f)}: {f['message']}")
     print(f"{args.out}: " + ", ".join(f"{counts.get(s,0)} {s}" for s in SEV))
     if extract and extract.get("images"):

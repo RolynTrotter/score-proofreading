@@ -121,12 +121,12 @@ def structure_failures(path):
         ("changed meter", "start: 4/4\nA: 4/4 3/4\n", ["bar-meters"]),
         ("renamed mark", "start: 4/4\nB: 4/4*2\n", ["rehearsal-marks"]),
         ("renamed mark hiding a bar", "start: 4/4\nB: 4/4*3\n",
-         ["rehearsal-marks", "bar-count"]),
+         ["bar-count", "rehearsal-marks"]),
         ("mark missing from the score", "start: 4/4\nA: 4/4\nB: 4/4\n", ["rehearsal-marks"]),
         ("missing mark hiding a bar", "start: 4/4\nA: 4/4*2\nB: 4/4\n",
-         ["rehearsal-marks", "bar-count"]),
+         ["bar-count", "rehearsal-marks"]),
         ("mark missing from the source", "start: 4/4*3\n", ["rehearsal-marks"]),
-        ("extra mark hiding a bar", "start: 4/4*2\n", ["rehearsal-marks", "bar-count"]),
+        ("extra mark hiding a bar", "start: 4/4*2\n", ["bar-count", "rehearsal-marks"]),
     ]
     for name, text, want in cases:
         with open(counts, "w") as fh:
@@ -163,6 +163,8 @@ def structure_failures(path):
         got = [f["category"] for f in CS.run(marked, counts if source else None)[0]]
         if got != want:
             out.append(f"structure, {name}: expected {want}, got {got}")
+        if name == "part meters" and CS.split(CS.run(marked)[0])[0]:
+            out.append("structure: two meters at once was called a mismatch")
     short_part = path.replace(".musicxml", "-short.musicxml")
     head, tail = xml.rsplit('<measure number="3">', 1)
     with open(short_part, "w") as fh:
