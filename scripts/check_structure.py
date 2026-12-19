@@ -15,7 +15,8 @@ mark, in order, giving the time signature of every bar:
     A: 3/4*3 3/2
     B: 3/4*8
 
-Text after # is ignored. Count printed bars; ignore repeats and D.S. jumps.
+Text after # is ignored. Write a composite signature as 2/4+3/8 and unmetered
+bars as "free"; common and cut time are 4/4 and 2/2. Count printed bars; ignore repeats and D.S. jumps.
 Reads MusicXML (.xml/.musicxml/.mxl). Exits 1 if anything differs.
 """
 
@@ -35,10 +36,18 @@ sys.path.insert(0, HERE)
 import scorelib as S           # noqa: E402
 
 START = "start"
+METER = r"\d+(?:\+\d+)*/\d+"
+
+
+def _meter(time):
+    """'3/4', '3+2/8', '2/4+3/8' for a composite signature, or 'free'."""
+    pairs = zip((b.text or "?" for b in time.findall("beats")),
+                (b.text or "?" for b in time.findall("beat-type")))
+    return "+".join(f"{b.strip()}/{t.strip()}" for b, t in pairs) or "free"
 
 
 def read_score(path):
-    """([{"mark", "first", "bars"}], {part name: bar count}) for a MusicXML file."""
+    """([{"mark", "first", "bars"}], findings about the parts) for a MusicXML file."""
     low = path.lower()
     if not low.endswith((".xml", ".musicxml", ".mxl")):
         raise ValueError("the structure check reads MusicXML only; export "
@@ -53,31 +62,56 @@ def read_score(path):
         raise ValueError("only score-partwise MusicXML is supported")
     names = {p.get("id"): (p.findtext("part-name") or "").strip()
              for p in root.iter("score-part")}
-    parts, counts = [], {}
+    parts = []                      # (unique name, [measure])
     for i, p in enumerate(root.findall("part"), start=1):
-        bars = p.findall("measure")
-        parts.append(bars)
         name = names.get(p.get("id")) or f"part {i}"
-        counts[f"{name} ({i})" if name in counts else name] = len(bars)
+        if any(name == n for n, _ in parts):
+            name = f"{name} ({i})"
+        parts.append((name, p.findall("measure")))
     if not parts:
         raise ValueError("no parts in this file")
 
-    sections, meter = [{"mark": START, "first": None, "bars": []}], "?"
-    for i in range(max(len(p) for p in parts)):
-        here = [p[i] for p in parts if i < len(p)]
-        for m in here:
-            t = m.find("attributes/time")
-            if t is not None and t.findtext("beats"):
-                meter = f"{t.findtext('beats').strip()}/{(t.findtext('beat-type') or '?').strip()}"
-                break
-        mark = next((r.text.strip() for m in here for r in m.iter("rehearsal")
-                     if r.text and r.text.strip()), None)
-        if mark:
-            sections.append({"mark": mark, "first": None, "bars": []})
+    findings = []
+    if len({len(bars) for _, bars in parts}) > 1:
+        findings.append(_finding(
+            "part-lengths", "the parts have different numbers of bars: "
+            + ", ".join(f"{n} {len(bars)}" for n, bars in parts)))
+
+    sections = [{"mark": START, "first": None, "bars": []}]
+    meters, before = {}, None       # the signature in force in each part
+    for i in range(max(len(bars) for _, bars in parts)):
+        here = [(n, bars[i]) for n, bars in parts if i < len(bars)]
+        number = here[0][1].get("number") or str(i + 1)
+        marks = {}
+        for n, m in here:
+            times = [_meter(t) for t in m.findall("attributes/time")]
+            if times:
+                meters[n] = " and ".join(dict.fromkeys(times))
+            for r in m.iter("rehearsal"):
+                if r.text and r.text.strip():
+                    marks.setdefault(r.text.strip(), []).append(n)
+
+        now = {}
+        for n, _ in here:
+            if n in meters:
+                now.setdefault(meters[n], []).append(n)
+        if len(now) > 1 and now != before:
+            findings.append(_finding(
+                "part-meters", "the parts have different time signatures here: "
+                + "; ".join(f"{k} in {', '.join(v)}" for k, v in now.items())
+                + ". Fine only if that is deliberate", number, "SUSPECT"))
+        before = now
+        if len(marks) > 1:
+            findings.append(_finding(
+                "part-marks", "the parts have different rehearsal marks here: "
+                + "; ".join(f"{k} in {', '.join(v)}" for k, v in marks.items()), number))
+
+        if marks:
+            sections.append({"mark": next(iter(marks)), "first": None, "bars": []})
         if sections[-1]["first"] is None:
-            sections[-1]["first"] = here[0].get("number") or str(i + 1)
-        sections[-1]["bars"].append(meter)
-    return [s for s in sections if s["bars"]], counts
+            sections[-1]["first"] = number
+        sections[-1]["bars"].append(next(iter(now), "?"))
+    return [s for s in sections if s["bars"]], findings
 
 
 def read_source(path):
@@ -93,7 +127,7 @@ def read_source(path):
                 raise ValueError(f"{path}, line {no}: expected 'MARK: 4/4*8', got {line!r}")
             bars = []
             for tok in rest.split():
-                g = re.fullmatch(r"(\d+(?:\+\d+)*/\d+)(?:\*([1-9]\d*))?", tok)
+                g = re.fullmatch(rf"({METER}(?:\+{METER})*|free)(?:\*([1-9]\d*))?", tok)
                 if not g:
                     raise ValueError(f"{path}, line {no}: can't read {tok!r}")
                 bars += [g.group(1)] * int(g.group(2) or 1)
@@ -113,55 +147,62 @@ def short(bars):
     return " ".join(out)
 
 
-def _finding(category, message, measure=None):
-    return {"severity": "ERROR", "category": category, "message": message,
+def _finding(category, message, measure=None, severity="ERROR"):
+    return {"severity": severity, "category": category, "message": message,
             "measure": measure, "voices": [], "detail": ""}
 
 
 def compare(sections, source):
-    """One finding per section that differs from the source."""
-    out, offset = [], 0
+    """Findings for every mark that differs and every stretch whose bars differ.
+
+    A renamed mark never hides its bars: the two sections are still compared.
+    Where a mark is missing or added, its bars run on from the section before, so
+    that whole stretch is compared as one.
+    """
     have = [s["mark"] for s in sections]
     want = [s["mark"] for s in source]
-    ops = difflib.SequenceMatcher(None, want, have, autojunk=False).get_opcodes()
-    for op, i1, i2, j1, j2 in ops:
-        if op != "equal":
-            offset += (sum(len(s["bars"]) for s in sections[j1:j2])
-                       - sum(len(s["bars"]) for s in source[i1:i2]))
-            out.append(_finding(
-                "rehearsal-marks",
-                f"rehearsal marks differ: the source has {', '.join(want[i1:i2]) or 'none'} "
-                f"where the score has {', '.join(have[j1:j2]) or 'none'}; settle this "
-                "before trusting the counts on either side",
-                sections[j1]["first"] if j1 < len(sections) else None))
+    groups = []                     # (source sections, score sections, marks differ)
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(
+            None, want, have, autojunk=False).get_opcodes():
+        if i2 - i1 == j2 - j1:
+            groups += [([a], [b], op != "equal")
+                       for a, b in zip(source[i1:i2], sections[j1:j2])]
             continue
-        for src, sec in zip(source[i1:i2], sections[j1:j2]):
-            if src["bars"] == sec["bars"]:
-                continue
-            d = len(sec["bars"]) - len(src["bars"])
-            offset += d
-            if d:
-                what = (f"{abs(d)} bar{'' if abs(d) == 1 else 's'} "
-                        f"{'too many' if d > 0 else 'too few'}")
-            else:
-                what = "right number of bars, different time signatures"
+        prev = groups.pop() if groups else ([], [], False)
+        groups.append((prev[0] + source[i1:i2], prev[1] + sections[j1:j2], True))
+
+    out, offset = [], 0
+    for src, sec, renamed in groups:
+        a = [b for s in src for b in s["bars"]]
+        b = [b for s in sec for b in s["bars"]]
+        first = sec[0]["first"] if sec else None
+        src_names = ", ".join(s["mark"] for s in src) or "none"
+        sec_names = ", ".join(s["mark"] for s in sec) or "none"
+        if renamed:
             out.append(_finding(
-                "bar-count" if d else "bar-meters",
-                f"section {sec['mark']}: {what}. Source {len(src['bars'])} "
-                f"({short(src['bars'])}), score {len(sec['bars'])} ({short(sec['bars'])}). "
-                f"After this section the score's numbering is {offset:+d} against the source",
-                sec["first"]))
+                "rehearsal-marks", f"rehearsal marks differ: the source has {src_names}, "
+                f"the score has {sec_names}. The bars under them "
+                + ("agree" if a == b else "differ too"), first))
+        if a == b:
+            continue
+        d = len(b) - len(a)
+        offset += d
+        if d:
+            what = f"{abs(d)} bar{'' if abs(d) == 1 else 's'} {'too many' if d > 0 else 'too few'}"
+        else:
+            what = "right number of bars, different time signatures"
+        out.append(_finding(
+            "bar-count" if d else "bar-meters",
+            f"section {sec_names if sec else src_names}: {what}. "
+            f"Source {len(a)} ({short(a)}), score {len(b)} ({short(b)}). "
+            f"After this section the score's numbering is {offset:+d} against the source",
+            first))
     return out
 
 
 def run(score_path, source_path=None):
     """(findings, sections). Without a source, only the parts are compared."""
-    sections, counts = read_score(score_path)
-    findings = []
-    if len(set(counts.values())) > 1:
-        findings.append(_finding(
-            "part-lengths", "the parts have different numbers of bars: "
-            + ", ".join(f"{k} {v}" for k, v in counts.items())))
+    sections, findings = read_score(score_path)
     if source_path:
         findings += compare(sections, read_source(source_path))
     return findings, sections

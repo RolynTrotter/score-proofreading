@@ -112,7 +112,7 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
     # an extra or missing bar outranks everything else in the report
     if structure:
         L += ["## Structure", "",
-              "**The bars do not match. Settle this before anything below:** a player "
+              "**The bars do not line up. Settle this before anything below:** a player "
               "with an extra or missing bar is out with everyone else, and the bar "
               "numbers in the rest of this report follow the score, not the source.", "",
               table([[loc(f), f["category"], f["message"]] for f in structure],

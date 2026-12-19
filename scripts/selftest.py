@@ -119,7 +119,14 @@ def structure_failures(path):
         ("extra bar", "start: 4/4\nA: 4/4\n", ["bar-count"]),
         ("cancelling bars", "start: 4/4*2\nA: 4/4\n", ["bar-count", "bar-count"]),
         ("changed meter", "start: 4/4\nA: 4/4 3/4\n", ["bar-meters"]),
-        ("missing mark", "start: 4/4\nA: 4/4*2\nB: 4/4\n", ["rehearsal-marks"]),
+        ("renamed mark", "start: 4/4\nB: 4/4*2\n", ["rehearsal-marks"]),
+        ("renamed mark hiding a bar", "start: 4/4\nB: 4/4*3\n",
+         ["rehearsal-marks", "bar-count"]),
+        ("mark missing from the score", "start: 4/4\nA: 4/4\nB: 4/4\n", ["rehearsal-marks"]),
+        ("missing mark hiding a bar", "start: 4/4\nA: 4/4*2\nB: 4/4\n",
+         ["rehearsal-marks", "bar-count"]),
+        ("mark missing from the source", "start: 4/4*3\n", ["rehearsal-marks"]),
+        ("extra mark hiding a bar", "start: 4/4*2\n", ["rehearsal-marks", "bar-count"]),
     ]
     for name, text, want in cases:
         with open(counts, "w") as fh:
@@ -134,6 +141,28 @@ def structure_failures(path):
         out.append("structure: an unreadable source file was accepted")
     except ValueError:
         pass
+    # parts that disagree with each other, and a composite signature
+    time = "<time><beats>4</beats><beat-type>4</beat-type></time>"
+    both = "<beats>2</beats><beat-type>4</beat-type><beats>3</beats><beat-type>8</beat-type>"
+    head, tail = xml.rsplit(time, 1)
+    variants = [
+        ("part meters", head + time.replace("<beats>4", "<beats>3") + tail, None, ["part-meters"]),
+        ("part marks", xml.replace('<measure number="2">', '<measure number="2">' + mark, 1)
+         .replace('<measure number="2">\n', '<measure number="2">'
+                  + mark.replace(">A<", ">B<") + "\n", 1), None, ["part-marks"]),
+        ("composite, right", xml.replace(time, f"<time>{both}</time>"), "start: 2/4+3/8*3\n", []),
+        ("composite, wrong", xml.replace(time, f"<time>{both}</time>"), "start: 2/4*3\n",
+         ["bar-meters"]),
+    ]
+    for name, text, source, want in variants:
+        with open(marked, "w") as fh:
+            fh.write(text)
+        if source:
+            with open(counts, "w") as fh:
+                fh.write(source)
+        got = [f["category"] for f in CS.run(marked, counts if source else None)[0]]
+        if got != want:
+            out.append(f"structure, {name}: expected {want}, got {got}")
     short_part = path.replace(".musicxml", "-short.musicxml")
     head, tail = xml.rsplit('<measure number="3">', 1)
     with open(short_part, "w") as fh:
