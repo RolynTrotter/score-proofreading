@@ -17,7 +17,8 @@ mark, in order, giving the time signature of every bar:
 
 Text after # is ignored. Write a composite signature as 2/4+3/8 and unmetered
 bars as "free"; common and cut time are 4/4 and 2/2. Count printed bars; ignore repeats and D.S. jumps.
-Reads MusicXML (.xml/.musicxml/.mxl). Exits 1 if anything differs.
+Reads MusicXML (.xml/.musicxml/.mxl). Exits 1 if
+anything differs, 2 if a file can't be read.
 """
 
 from __future__ import annotations
@@ -217,7 +218,8 @@ def main():
     try:
         findings, sections = run(args.score, args.source)
     except (ValueError, OSError, ET.ParseError) as e:
-        sys.exit(f"check_structure: {e}")
+        print(f"check_structure: {e}", file=sys.stderr)
+        sys.exit(2)
 
     total = sum(len(s["bars"]) for s in sections)
     if not args.source:
