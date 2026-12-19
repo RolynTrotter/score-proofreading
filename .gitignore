@@ -4,3 +4,7 @@ work/
 dist/
 verify/
 *.skill
+
+# one composer's private notes: kept on disk, never published (see SKILL.md)
+references/style-profile.md
+references/sources.json

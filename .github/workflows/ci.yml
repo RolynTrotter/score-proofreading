@@ -34,7 +34,6 @@ jobs:
 
       - name: Reference data parses
         run: |
-          python -c "import json; json.load(open('references/sources.json'))"
           python -c "import json; json.load(open('references/style-profile.json'))"
 
       - name: Every documented path exists
@@ -42,10 +41,12 @@ jobs:
           python - <<'PY'
           import pathlib, re, sys
           docs = [pathlib.Path("SKILL.md")] + sorted(pathlib.Path("references").glob("*.md"))
+          # private to the composer, so gitignored and absent here
+          private = {"references/style-profile.md", "references/sources.json"}
           missing = set()
           for d in docs:
               for ref in re.findall(r"(?:references|scripts|assets)/[A-Za-z0-9_.-]+", d.read_text()):
-                  if not pathlib.Path(ref).exists():
+                  if ref not in private and not pathlib.Path(ref).exists():
                       missing.add(f"{d}: {ref}")
           if missing:
               print("\n".join(sorted(missing)))

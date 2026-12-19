@@ -27,6 +27,12 @@ to happen:
 | `assets/` | word lists for the lyric checks |
 | `tools/` | packaging, not part of the skill itself |
 
+Two files are private to the composer and deliberately not here:
+`references/style-profile.md` and `references/sources.json`. The skill works
+without them; `SKILL.md` says what to do. Keep your own copies in
+`~/.config/score-proofreading/`, where a reinstall won't remove them. A `.skill`
+built on a machine that has them in `references/` will contain them.
+
 ## Requirements
 
 Python 3.9 or newer (CI covers 3.9, 3.11 and 3.13). Everything runs on the

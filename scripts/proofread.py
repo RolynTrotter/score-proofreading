@@ -193,9 +193,9 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
 
     # --- copyright
     L += ["## Copyright and credits", ""]
-    cat_path = os.path.join(os.path.dirname(HERE), "references", "sources.json")
+    cat_path = S.private_file("sources.json")
     hits = []
-    if os.path.exists(cat_path):
+    if cat_path:
         cat = json.load(open(cat_path, encoding="utf-8"))
         hay = (title + " " + " ".join(voice_text.values())[:400]).lower()
         for e in cat["entries"]:
@@ -207,7 +207,9 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
                          (e.get("notes") or "")[:160]] for e in hits],
                        ["Source", "Status", "Holder", "Notes"]))
     else:
-        L.append("_No catalogue match. Work through `references/copyright.md`: "
+        L.append(("_No catalogue match. " if cat_path else
+                  "_Not looked up: there is no sources.json on this machine. ")
+                 + "Work through `references/copyright.md`: "
                  "identify the tune, the text, any translation, and any harmonisation "
                  "you quoted, and clear each one separately._\n")
     if score and score["work"].get("copyright"):

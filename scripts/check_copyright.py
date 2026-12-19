@@ -25,15 +25,21 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(HERE), "references", "sources.json")
+sys.path.insert(0, HERE)
+
+import scorelib as S           # noqa: E402
 
 THIS_YEAR = datetime.date.today().year
 
 
 def load_catalogue():
-    if not os.path.exists(DATA):
+    path = S.private_file("sources.json")
+    if path is None:
+        print("note: no sources.json on this machine, so no tune or text is already "
+              "known. Work each one through with --status and "
+              "references/copyright.md.", file=sys.stderr)
         return {"entries": []}
-    with open(DATA, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 

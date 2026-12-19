@@ -94,6 +94,23 @@ records what this composer actually does, and habits get demoted out of the
 error list. `references/style-profile.md` is the human-readable version — read
 it before judging anything as a mistake.
 
+### If the private files are missing
+
+`references/style-profile.md` and `references/sources.json` are one composer's
+own notes, so they are not in the repository or its releases. The scripts look
+for `sources.json` in `references/`, then in `~/.config/score-proofreading/` (or
+the folder named by `SCORE_PROOFREADING_DATA`). Look for `style-profile.md` in
+the same places. `selftest.py` prints where each one was found.
+
+If neither place has them, carry on, and say so in the report:
+
+- **No `style-profile.md`:** judge habits from `style-profile.json` and from the
+  score itself. Ask before calling an unusual but consistent choice a mistake.
+- **No `sources.json`:** nothing is pre-cleared. Work every tune, text and
+  translation through `references/copyright.md` and `check_copyright.py --status`.
+
+Never recreate either from memory, and never commit them to a public repository.
+
 ## Order of work
 
 **1. Words.** Run `check_lyrics.py`. Then read the extracted text yourself, as
@@ -113,8 +130,8 @@ anything, and the specific traps in modal and chromatic writing.
 easiest to skip. Four separate rights, four separate clearances: tune, text,
 translation, arrangement. A public-domain tune with a 1969 translation is not a
 public-domain piece. `references/copyright.md` and
-`scripts/check_copyright.py`; `references/sources.json` already holds the
-sources in this composer's catalogue, including three that are still owned.
+`scripts/check_copyright.py`; `references/sources.json`, where there is a copy,
+already holds the sources in this composer's catalogue.
 
 **4. The page.** `references/engraving-checklist.md`. Page turns, registration,
 cues, collisions, rehearsal marks, part extraction, title-page credits.
@@ -143,12 +160,12 @@ cues, collisions, rehearsal marks, part extraction, title-page credits.
 
 | File | What is in it |
 |---|---|
-| `references/style-profile.md` | this composer's idiom and recurring slips, drawn from fifteen scores |
+| `references/style-profile.md` | this composer's idiom and recurring slips (private, may be missing) |
 | `references/style-profile.json` | the machine profile `check_notes.py` reads |
 | `references/note-parsing.md` | getting notes out of MusicXML, MuseScore and PDFs; tiers; glyph tables |
 | `references/harmony-and-counterpoint.md` | what to check by ear and eye, beyond the rule engine |
 | `references/lyrics-and-underlay.md` | text, underlay, syllabification, source fidelity |
 | `references/copyright.md` | the four rights, US term arithmetic, how to clear, credit lines |
-| `references/sources.json` | rights status of the tunes and texts in this catalogue |
+| `references/sources.json` | rights status of the tunes and texts in this catalogue (private, may be missing) |
 | `references/engraving-checklist.md` | page turns, registration, collisions, parts, front matter |
 | `references/report-shape.md` | the report format, with an example |

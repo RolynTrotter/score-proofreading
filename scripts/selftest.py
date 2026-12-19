@@ -138,16 +138,19 @@ def main():
     wl = os.path.join(os.path.dirname(HERE), "assets", "wordlist.txt.gz")
     if not os.path.exists(wl):
         failures.append("assets/wordlist.txt.gz is missing (spelling checks degraded)")
-    cat = os.path.join(os.path.dirname(HERE), "references", "sources.json")
-    if os.path.exists(cat):
-        json.load(open(cat, encoding="utf-8"))
-    else:
-        failures.append("references/sources.json is missing")
+    private = {}
+    for name in ("sources.json", "style-profile.md"):
+        private[name] = scorelib.private_file(name)
+    if private["sources.json"]:
+        with open(private["sources.json"], encoding="utf-8") as fh:
+            json.load(fh)
 
     print(f"fixture: {fx}")
     print(f"note checks: {len(findings)} findings over {len(slices)} slices")
     print(f"lyric checks: {len(lf)} findings")
     print(f"pdf support: {'yes' if pdf_ok else 'NO -- pip install pdfplumber --break-system-packages'}")
+    for name, path in private.items():
+        print(f"private {name}: {path or 'not on this machine (optional; see SKILL.md)'}")
     if failures:
         print("\nFAILURES:")
         for f in failures:

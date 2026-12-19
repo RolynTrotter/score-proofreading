@@ -37,6 +37,22 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
+# The composer's own notes are not shipped with the skill. They are looked for next
+# to the other references, then in a private folder that survives a reinstall.
+PRIVATE_DIR = os.environ.get("SCORE_PROOFREADING_DATA") \
+    or os.path.join(os.path.expanduser("~"), ".config", "score-proofreading")
+
+
+def private_file(name):
+    """Path of a private reference file, or None if this machine has no copy."""
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for d in (os.path.join(here, "references"), PRIVATE_DIR):
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            return p
+    return None
+
+
 STEP_SEMITONE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 STEP_DIATONIC = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
 DIATONIC_STEP = "CDEFGAB"
