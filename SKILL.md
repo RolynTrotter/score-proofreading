@@ -1,13 +1,15 @@
 ---
 name: score-proofreading
 description: Proofread a music score before it goes to singers, players or a publisher. Checks lyrics for spelling, consistency and faithfulness to the source text; checks harmony, counterpoint and part-writing against the composer's own idiom; catches notation errors (bad bar lengths, dangling ties, out-of-range notes); audits copyright on borrowed tunes, texts and translations; and reviews engraving, page turns and organ registration. Use when asked to proofread, check, review, edit or clear a score, anthem, hymn arrangement, choral piece or organ work, or when handed a .musicxml, .mxl, .mscz, or a PDF of engraved music.
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Score proofreading
 
 A proofreading pass on a score is five different jobs wearing one coat. Do them
-in this order, because each one changes what the next one is looking at:
+in this order, because each one changes what the next one is looking at. If the
+score was copied or arranged from a printed source, **compare the bars with the
+source before any of them** (step 0 below):
 
 1. **Get the notes out** — decide what you can actually read, and say so.
 2. **Words** — spelling, consistency, faithfulness to the poem you set.
@@ -67,6 +69,7 @@ cannot see** — that part is yours, and it is the part that matters most.
 ## Running the checks one at a time
 
 ```
+python3 scripts/check_structure.py SCORE.mxl --source counts.txt   # first, if there is a source
 python3 scripts/scorelib.py       SCORE.mxl out.json       # parse only
 python3 scripts/check_notes.py    SCORE.mxl --profile references/style-profile.json
 python3 scripts/check_lyrics.py   SCORE.mxl --source-text poem.txt
@@ -95,6 +98,18 @@ error list. `references/style-profile.md` is the human-readable version — read
 it before judging anything as a mistake.
 
 ## Order of work
+
+**0. Structure, when there is a source.** If the score or part was copied,
+arranged or transcribed from a printed edition, count the bars of every section
+of the source by hand from the pages, write them in a small text file, and run
+`check_structure.py --source` (its `--help` has the format), or pass the file to
+`proofread.py` as `--source-structure`. Count the whole piece even if the totals
+agree: an extra bar in one place hides a missing one in another.
+
+**A mismatch is a finding, not a question.** Tell the person at once, at the top,
+with both bar numbers and who comes in wrong. Do not save it for the end of the
+report or file it under "worth checking". They may have meant it, but players
+reading from those parts need to know either way.
 
 **1. Words.** Run `check_lyrics.py`. Then read the extracted text yourself, as
 text — the script finds inconsistency, you find nonsense. If the piece sets a
@@ -127,6 +142,8 @@ cues, collisions, rehearsal marks, part extraction, title-page credits.
   position-arithmetic on glyph boxes; it gets ledger lines, octave clefs and
   chords wrong often enough to matter. Say "reads as", cite the measure, and
   ask the composer to look.
+- **Report a bar-count mismatch at once, first.** It is the one finding that
+  derails a rehearsal, and every bar on either side of it can look perfect.
 - **Say what you did not check.** Every report ends with that list. It is not an
   apology, it is the most useful section for the person deciding what to do next.
 - **Quote the bar.** "Parallel fifths, A and B, m. 14 beat 2, G4/C3 to A4/D3" is

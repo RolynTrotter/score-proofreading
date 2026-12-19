@@ -101,6 +101,48 @@ EXPECTED = {
 }
 
 
+# The fixture, marked at bar 2, is one 4/4 bar and then two in section A. The
+# "cancelling bars" source has the same total and must still be caught.
+def structure_failures(path):
+    import check_structure as CS
+    out = []
+    with open(path) as fh:
+        xml = fh.read()
+    mark = '<direction><direction-type><rehearsal>A</rehearsal></direction-type></direction>'
+    marked = path.replace(".musicxml", "-marked.musicxml")
+    with open(marked, "w") as fh:
+        fh.write(xml.replace('<measure number="2">', '<measure number="2">' + mark, 1))
+    counts = path.replace(".musicxml", "-counts.txt")
+    cases = [
+        ("matching source", "start: 4/4\nA: 4/4*2  # fine\n", []),
+        ("missing bar", "start: 4/4\nA: 4/4*3\n", ["bar-count"]),
+        ("extra bar", "start: 4/4\nA: 4/4\n", ["bar-count"]),
+        ("cancelling bars", "start: 4/4*2\nA: 4/4\n", ["bar-count", "bar-count"]),
+        ("changed meter", "start: 4/4\nA: 4/4 3/4\n", ["bar-meters"]),
+        ("missing mark", "start: 4/4\nA: 4/4*2\nB: 4/4\n", ["rehearsal-marks"]),
+    ]
+    for name, text, want in cases:
+        with open(counts, "w") as fh:
+            fh.write(text)
+        got = [f["category"] for f in CS.run(marked, counts)[0]]
+        if got != want:
+            out.append(f"structure, {name}: expected {want}, got {got}")
+    with open(counts, "w") as fh:
+        fh.write("A 4/4*x\n")
+    try:
+        CS.run(marked, counts)
+        out.append("structure: an unreadable source file was accepted")
+    except ValueError:
+        pass
+    short_part = path.replace(".musicxml", "-short.musicxml")
+    head, tail = xml.rsplit('<measure number="3">', 1)
+    with open(short_part, "w") as fh:
+        fh.write(head + tail.split("</measure>", 1)[1])
+    if [f["category"] for f in CS.run(short_part)[0]] != ["part-lengths"]:
+        out.append("structure: a part with a bar missing was not reported")
+    return out
+
+
 def main():
     import scorelib
     import check_notes
@@ -122,6 +164,8 @@ def main():
     for cat, why in EXPECTED.items():
         if cat not in found:
             failures.append(f"missed {cat} ({why})")
+
+    failures += structure_failures(fx)
 
     lf, vt = check_lyrics.run(score, "score")
     if "S" not in vt or "Almighty" not in vt["S"]:

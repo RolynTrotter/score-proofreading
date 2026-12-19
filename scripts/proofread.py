@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 import scorelib as S           # noqa: E402
 import check_notes as CN       # noqa: E402
 import check_lyrics as CL      # noqa: E402
+import check_structure as CS   # noqa: E402
 
 SEV = ["ERROR", "SUSPECT", "STYLE", "INFO"]
 HEAD = {
@@ -77,7 +78,7 @@ def page_turn_notes(extract):
 
 
 def build_report(args, score, notes_findings, lyric_findings, voice_text,
-                 extract, profile):
+                 extract, profile, structure=()):
     now = datetime.date.today().isoformat()
     title = args.title or (score and score["work"].get("title")) \
         or os.path.basename(args.pdf or args.score or "score")
@@ -108,8 +109,25 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
               "(Engraving fonts steal the ligature slots, so `flower` extracts as "
               "`6ow'r`. Words below are the repaired forms.)", ""]
 
+    # an extra or missing bar outranks everything else in the report
+    if structure:
+        L += ["## Structure", "",
+              "**The bars do not match. Settle this before anything below:** a player "
+              "with an extra or missing bar is out with everyone else, and the bar "
+              "numbers in the rest of this report follow the score, not the source.", "",
+              table([[loc(f), f["category"], f["message"]] for f in structure],
+                    ["Where", "Kind", "What"]), ""]
+    elif getattr(args, "source_structure", None):
+        L += ["Structure: every section has the same bars and time signatures as the "
+              "source.", ""]
+    elif args.score:
+        L += ["> Structure **not compared with a source**. If this was copied or "
+              "arranged from a printed score, count its bars section by section and "
+              "run `check_structure.py` before relying on anything below.", ""]
+
     counts = Counter(f["severity"] for f in notes_findings) \
-        + Counter(f["severity"] for f in lyric_findings)
+        + Counter(f["severity"] for f in lyric_findings) \
+        + Counter(f["severity"] for f in structure)
     L += ["## Summary", "",
           table([[s, counts.get(s, 0)] for s in SEV], ["Severity", "Count"]), ""]
 
@@ -215,7 +233,8 @@ def build_report(args, score, notes_findings, lyric_findings, voice_text,
 
     L += ["## What was and was not checked", "",
           "Checked mechanically: " + ", ".join(sorted({f["category"] for f in notes_findings}
-                                                      | {f["category"] for f in lyric_findings})
+                                                      | {f["category"] for f in lyric_findings}
+                                                      | {f["category"] for f in structure})
                                                ) or "nothing", "",
           "**Not** checked mechanically, and still needing your eyes or mine:",
           "- whether the music is any good",
@@ -245,6 +264,9 @@ def main():
     ap.add_argument("--out", default="proofreading-report.md")
     ap.add_argument("--profile")
     ap.add_argument("--source-text")
+    ap.add_argument("--source-structure",
+                    help="bars counted by hand from the printed source "
+                         "(format: check_structure.py --help)")
     ap.add_argument("--title")
     ap.add_argument("--workdir", default=None)
     ap.add_argument("--no-render", action="store_true")
@@ -254,6 +276,18 @@ def main():
 
     if not args.score and not args.pdf:
         sys.exit("give --score, --pdf, or both")
+
+    if args.source_structure and not args.score:
+        sys.exit("--source-structure needs --score")
+
+    structure = []
+    if args.score and args.score.lower().endswith((".xml", ".musicxml", ".mxl")):
+        try:
+            structure, _ = CS.run(args.score, args.source_structure)
+        except (ValueError, OSError) as e:
+            sys.exit(f"structure check: {e}")
+    elif args.source_structure:
+        sys.exit("--source-structure needs the score as MusicXML")
 
     workdir = args.workdir or (os.path.splitext(args.out)[0] + "-files")
     os.makedirs(workdir, exist_ok=True)
@@ -287,16 +321,21 @@ def main():
     lyric_findings = sorted(lyric_findings, key=lambda f: CL.SEV_ORDER.get(f["severity"], 9))
 
     report = build_report(args, score, notes_findings, lyric_findings, voice_text,
-                          extract, profile)
+                          extract, profile, structure)
     with open(args.out, "w", encoding="utf-8") as fh:
         fh.write(report)
 
-    json.dump({"notes": notes_findings, "lyrics": lyric_findings,
+    json.dump({"structure": structure, "notes": notes_findings, "lyrics": lyric_findings,
                "voice_text": voice_text},
               open(os.path.join(workdir, "findings.json"), "w"), indent=1)
 
     counts = Counter(f["severity"] for f in notes_findings) \
-        + Counter(f["severity"] for f in lyric_findings)
+        + Counter(f["severity"] for f in lyric_findings) \
+        + Counter(f["severity"] for f in structure)
+    if structure:
+        print("STRUCTURE MISMATCH -- report this first:")
+        for f in structure:
+            print(f"  {loc(f)}: {f['message']}")
     print(f"{args.out}: " + ", ".join(f"{counts.get(s,0)} {s}" for s in SEV))
     if extract and extract.get("images"):
         print(f"  {len(extract['images'])} images in {workdir}/pdf/images "

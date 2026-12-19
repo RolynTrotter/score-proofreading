@@ -3,7 +3,7 @@
 A Claude skill that proofreads a music score before it goes to singers, players
 or a publisher.
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 It covers five jobs that a proofreading pass actually is, in the order they have
 to happen:
@@ -16,6 +16,10 @@ to happen:
 4. **Rights** — the tune, the text, the translation and the arrangement, cleared
    separately.
 5. **The page** — engraving, page turns, organ registration.
+
+If the score was copied or arranged from a printed source, a structure check comes
+before all five: the bars and time signatures of every section against a hand
+count of the source. An extra or missing bar is reported first.
 
 ## Layout
 
