@@ -3,7 +3,7 @@
 A Claude skill that proofreads a music score before it goes to singers, players
 or a publisher.
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 It covers five jobs that a proofreading pass actually is, in the order they have
 to happen:
@@ -17,6 +17,10 @@ to happen:
    separately.
 5. **The page** — engraving, page turns, organ registration.
 
+If the score was copied or arranged from a printed source, a structure check comes
+before all five: the bars and time signatures of every section against a hand
+count of the source. An extra or missing bar is reported first.
+
 ## Layout
 
 | Path | What it is |
@@ -24,7 +28,7 @@ to happen:
 | `SKILL.md` | the skill itself — the entry point Claude reads |
 | `references/` | the long-form guidance, loaded as needed |
 | `scripts/` | the checkers, stdlib-only apart from the PDF reader |
-| `assets/` | word lists for the lyric checks |
+| `assets/` | word lists for the lyric checks, from [SCOWL](http://wordlist.sourceforge.net/); its notice is `assets/SCOWL-COPYRIGHT.txt` |
 | `tools/` | packaging, not part of the skill itself |
 
 ## Requirements

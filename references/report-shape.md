@@ -11,6 +11,7 @@ suspects into decisions, and add everything the scripts could not see.
 <date> · checked from <files>, parts read as S=…, A=…, T=…, B=…
 <caveat about what was readable>
 
+## Structure             only if the bars do not match the source; always first
 ## Summary               severity counts, then "fix these first" (max 5)
 ## Errors                wrong on the page
 ## Worth a second look   departures from the composer's practice
@@ -25,7 +26,11 @@ suspects into decisions, and add everything the scripts could not see.
 
 ## Rules for writing it
 
-**Lead with the count, then the five things to fix first.** Someone opening this
+**A bar that is not in the source, or is missing, goes first.** Above the summary,
+and in your message to the person as soon as you find it: both bar numbers, and
+who comes in early or late.
+
+**Then lead with the count, then the five things to fix first.** Someone opening this
 before a rehearsal should get what they need in fifteen seconds.
 
 **Every finding names a bar.** "m. 41, beat 2, S/B" — not "several places".
